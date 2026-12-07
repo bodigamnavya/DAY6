@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Rock Paper Scissors</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #1ca215;
+            color: #f9fafb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(180, 218, 10, 0.2), transparent 55%),
+                #27111c;
+        }
+
+        .game {
+            width: min(100%, 560px);
+            padding: clamp(24px, 6vw, 48px);
+            text-align: center;
+            background: rgba(31, 55, 55, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #a5b4fc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 7vw, 3rem);
+            letter-spacing: -0.06em;
+        }
+
+        .subtitle {
+            margin: 12px 0 30px;
+            color: #9ca3af;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 18px;
+            max-width: 340px;
+            margin: 0 auto 30px;
+        }
+
+        .score {
+            display: grid;
+            gap: 4px;
+        }
+
+        .score strong {
+            font-size: 2rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score span,
+        .versus {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .versus {
+            color: #6b7280;
+        }
+
+        .arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .choice-display {
+            min-height: 116px;
+            display: grid;
+            align-content: center;
+            gap: 8px;
+            background: rgba(17, 24, 39, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 18px;
+        }
+
+        .choice-display .emoji {
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+
+        .choice-display span:last-child {
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+
+        .result {
+            min-height: 52px;
+            margin: 0 0 22px;
+            display: grid;
+            align-content: center;
+            color: #d1d5db;
+            font-weight: 600;
+        }
+
+        .result[data-outcome="win"] {
+            color: #86efac;
+        }
+
+        .result[data-outcome="lose"] {
+            color: #fca5a5;
+        }
+
+        .result[data-outcome="tie"] {
+            color: #fde68a;
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .camera-panel {
+            margin: 0 0 24px;
+            padding: 18px;
+            background: rgba(17, 24, 39, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+        }
+
+        .camera-panel h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .camera-help,
+        .camera-status {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .camera-help {
+            margin: 8px 0 14px;
+        }
+
+        .camera-status {
+            min-height: 1.5em;
+            margin: 12px 0;
+        }
+
+        .camera-preview {
+            overflow: hidden;
+            background: #111827;
+            border-radius: 14px;
+        }
+
+        .camera-preview video {
+            width: 100%;
+            max-height: 260px;
+            display: block;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .camera-button {
+            padding: 10px 16px;
+            color: #fff;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: #4f46e5;
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .camera-button:hover:not(:disabled) {
+            background: #6366f1;
+        }
+
+        .camera-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .camera-button.stop {
+            background: #4b5563;
+        }
+
+        .choice {
+            min-height: 112px;
+            padding: 14px 8px;
+            display: grid;
+            place-content: center;
+            gap: 8px;
+            color: #f9fafb;
+            font: inherit;
+            font-weight: 700;
+            background: #374151;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+        }
+
+        .choice:hover {
+            transform: translateY(-4px);
+            background: #4338ca;
+            border-color: #818cf8;
+        }
+
+        .choice:focus-visible,
+        .reset:focus-visible,
+        .camera-button:focus-visible {
+            outline: 3px solid #a5b4fc;
+            outline-offset: 3px;
+        }
+
+        .choice:active {
+            transform: translateY(-1px);
+        }
+
+        .choice .emoji {
+            font-size: 2rem;
+        }
+
+        .reset {
+            margin-top: 24px;
+            padding: 9px 16px;
+            color: #9ca3af;
+            font: inherit;
+            font-size: 0.9rem;
+            background: transparent;
+            border: 1px solid #4b5563;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: color 160ms ease, border-color 160ms ease;
+        }
+
+        .reset:hover {
+            color: #fff;
+            border-color: #9ca3af;
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 14px;
+            }
+
+            .game {
+                padding: 28px 20px;
+            }
+
+            .choice {
+                min-height: 100px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <p class="eyebrow">The ultimate showdown</p>
+        <h1>Rock Paper Scissors</h1>
+        <p class="subtitle">Choose your move. Can you beat the computer?</p>
+
+        <section class="scoreboard" aria-label="Score">
+            <div class="score">
+                <strong id="player-score">0</strong>
+                <span>You</span>
+            </div>
+            <span class="versus">vs</span>
+            <div class="score">
+                <strong id="computer-score">0</strong>
+                <span>Computer</span>
+            </div>
+        </section>
+
+        <section class="arena" aria-label="Last round choices">
+            <div class="choice-display">
+                <span class="emoji" id="player-choice" aria-hidden="true">❔</span>
+                <span>You</span>
+            </div>
+            <div class="choice-display">
+                <span class="emoji" id="computer-choice" aria-hidden="true">❔</span>
+                <span>Computer</span>
+            </div>
+        </section>
+
+        <p class="result" id="result" role="status" aria-live="polite">Make your move to start!</p>
+
+        <section class="camera-panel" aria-labelledby="camera-heading">
+            <h2 id="camera-heading">Play with your hand</h2>
+            <p class="camera-help">Allow camera access, then hold a fist for rock, an open hand for paper, or two fingers for scissors.</p>
+            <div class="camera-preview" id="camera-preview" hidden>
+                <video id="webcam" autoplay muted playsinline aria-label="Camera preview"></video>
+            </div>
+            <p class="camera-status" id="camera-status" role="status" aria-live="polite">Camera is off.</p>
+            <div class="camera-controls">
+                <button class="camera-button" id="start-camera" type="button">Start camera</button>
+                <button class="camera-button stop" id="stop-camera" type="button" hidden>Stop camera</button>
+            </div>
+        </section>
+
+        <section class="choices" aria-label="Choose rock, paper, or scissors">
+            <button class="choice" type="button" data-choice="rock">
+                <span class="emoji" aria-hidden="true">✊</span>
+                <span>Rock</span>
+            </button>
+            <button class="choice" type="button" data-choice="paper">
+                <span class="emoji" aria-hidden="true">✋</span>
+                <span>Paper</span>
+            </button>
+            <button class="choice" type="button" data-choice="scissors">
+                <span class="emoji" aria-hidden="true">✌️</span>
+                <span>Scissors</span>
+            </button>
+        </section>
+
+        <button class="reset" id="reset" type="button">Reset score</button>
+    </main>
+
+    <script>
+        const moves = {
+            rock: { emoji: "✊", beats: "scissors" },
+            paper: { emoji: "✋", beats: "rock" },
+            scissors: { emoji: "✌️", beats: "paper" }
+        };
+
+        const playerScoreElement = document.querySelector("#player-score");
+        const computerScoreElement = document.querySelector("#computer-score");
+        const playerChoiceElement = document.querySelector("#player-choice");
+        const computerChoiceElement = document.querySelector("#computer-choice");
+        const resultElement = document.querySelector("#result");
+        const cameraStatusElement = document.querySelector("#camera-status");
+        const cameraPreviewElement = document.querySelector("#camera-preview");
+        const webcamElement = document.querySelector("#webcam");
+        const startCameraButton = document.querySelector("#start-camera");
+        const stopCameraButton = document.querySelector("#stop-camera");
+        let playerScore = 0;
+        let computerScore = 0;
+        let cameraStream = null;
+        let handLandmarker = null;
+        let cameraAnimationFrame = null;
+        let lastDetectionTime = 0;
+        let candidateGesture = null;
+        let candidateSince = 0;
+        let lastPlayedGesture = null;
+        let noGestureSince = null;
+
+        document.querySelectorAll(".choice").forEach((button) => {
+            button.addEventListener("click", () => playRound(button.dataset.choice));
+        });
+
+        document.querySelector("#reset").addEventListener("click", resetGame);
+        startCameraButton.addEventListener("click", startCamera);
+        stopCameraButton.addEventListener("click", () => stopCamera());
+
+        async function startCamera() {
+            startCameraButton.disabled = true;
+            cameraStatusElement.textContent = "Requesting camera access...";
+
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Camera access requires HTTPS or localhost in a supported browser.");
+                }
+
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user" },
+                    audio: false
+                });
+                webcamElement.srcObject = cameraStream;
+                await webcamElement.play();
+
+                cameraStatusElement.textContent = "Loading hand recognition...";
+                const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/vision_bundle.mjs");
+                const fileset = await vision.FilesetResolver.forVisionTasks(
+                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm"
+                );
+                handLandmarker = await vision.HandLandmarker.createFromOptions(fileset, {
+                    baseOptions: {
+                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+                    },
+                    runningMode: "VIDEO",
+                    numHands: 1
+                });
+
+                cameraPreviewElement.hidden = false;
+                startCameraButton.hidden = true;
+                stopCameraButton.hidden = false;
+                cameraStatusElement.textContent = "Show a clear hand sign to play.";
+                candidateGesture = null;
+                lastPlayedGesture = null;
+                noGestureSince = null;
+                cameraAnimationFrame = requestAnimationFrame(detectHand);
+            } catch (error) {
+                stopCamera("Could not start the camera: " + error.message);
+                console.error("Camera startup failed:", error);
+            } finally {
+                startCameraButton.disabled = false;
+            }
+        }
+
+        function stopCamera(message = "Camera is off.") {
+            if (cameraAnimationFrame !== null) {
+                cancelAnimationFrame(cameraAnimationFrame);
+                cameraAnimationFrame = null;
+            }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((track) => track.stop());
+                cameraStream = null;
+            }
+            if (handLandmarker) {
+                handLandmarker.close();
+                handLandmarker = null;
+            }
+
+            webcamElement.srcObject = null;
+            cameraPreviewElement.hidden = true;
+            startCameraButton.hidden = false;
+            stopCameraButton.hidden = true;
+            cameraStatusElement.textContent = message;
+            candidateGesture = null;
+            lastPlayedGesture = null;
+            noGestureSince = null;
+        }
+
+        function detectHand(timestamp) {
+            if (!handLandmarker || !cameraStream) {
+                return;
+            }
+
+            if (webcamElement.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && timestamp - lastDetectionTime >= 100) {
+                lastDetectionTime = timestamp;
+                const result = handLandmarker.detectForVideo(webcamElement, timestamp);
+                const landmarks = result.landmarks[0];
+                const gesture = landmarks ? recognizeGesture(landmarks) : null;
+
+                if (gesture) {
+                    noGestureSince = null;
+                    if (gesture !== candidateGesture) {
+                        candidateGesture = gesture;
+                        candidateSince = timestamp;
+                        cameraStatusElement.textContent = `${capitalize(gesture)} detected. Hold it steady...`;
+                    } else if (timestamp - candidateSince >= 650 && lastPlayedGesture !== gesture) {
+                        playRound(gesture);
+                        lastPlayedGesture = gesture;
+                        cameraStatusElement.textContent = `${capitalize(gesture)} played. Change your sign or lower your hand to play again.`;
+                    }
+                } else {
+                    candidateGesture = null;
+                    if (noGestureSince === null) {
+                        noGestureSince = timestamp;
+                    } else if (timestamp - noGestureSince >= 600) {
+                        lastPlayedGesture = null;
+                        cameraStatusElement.textContent = "Show rock, paper, or scissors to play.";
+                    }
+                }
+            }
+
+            cameraAnimationFrame = requestAnimationFrame(detectHand);
+        }
+
+        function recognizeGesture(landmarks) {
+            const extended = [
+                landmarks[8].y < landmarks[6].y,
+                landmarks[12].y < landmarks[10].y,
+                landmarks[16].y < landmarks[14].y,
+                landmarks[20].y < landmarks[18].y
+            ];
+            const extendedCount = extended.filter(Boolean).length;
+
+            if (extendedCount === 0) {
+                return "rock";
+            }
+            if (extendedCount === 4) {
+                return "paper";
+            }
+            if (extended[0] && extended[1] && !extended[2] && !extended[3]) {
+                return "scissors";
+            }
+            return null;
+        }
+
+        function playRound(playerMove) {
+            const options = Object.keys(moves);
+            const computerMove = options[Math.floor(Math.random() * options.length)];
+            let outcome;
+
+            playerChoiceElement.textContent = moves[playerMove].emoji;
+            computerChoiceElement.textContent = moves[computerMove].emoji;
+
+            if (playerMove === computerMove) {
+                outcome = "tie";
+                resultElement.textContent = `It's a tie! You both chose ${playerMove}.`;
+            } else if (moves[playerMove].beats === computerMove) {
+                outcome = "win";
+                playerScore += 1;
+                resultElement.textContent = `You win! ${capitalize(playerMove)} beats ${computerMove}.`;
+            } else {
+                outcome = "lose";
+                computerScore += 1;
+                resultElement.textContent = `You lose! ${capitalize(computerMove)} beats ${playerMove}.`;
+            }
+
+            playerScoreElement.textContent = playerScore;
+            computerScoreElement.textContent = computerScore;
+            resultElement.dataset.outcome = outcome;
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            computerScore = 0;
+            playerScoreElement.textContent = "0";
+            computerScoreElement.textContent = "0";
+            playerChoiceElement.textContent = "❔";
+            computerChoiceElement.textContent = "❔";
+            resultElement.textContent = "Make your move to start!";
+            delete resultElement.dataset.outcome;
+        }
+
+        function capitalize(word) {
+            return word[0].toUpperCase() + word.slice(1);
+        }
+    </script>
+</body>
+</html>
